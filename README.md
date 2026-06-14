@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shelby Player
+
+A Next.js demo app for uploading and playing back videos stored on the [Shelby Protocol](https://shelby.xyz) decentralized storage network, using an Aptos/Petra wallet on testnet.
 
 ## Getting Started
 
-First, run the development server:
+Run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You'll need a [Petra wallet](https://petra.app/) with testnet APT (gas) and ShelbyUSD tokens:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- APT: [Aptos Testnet Faucet](https://aptos.dev/en/network/faucet)
+- ShelbyUSD: [Shelby Faucet](https://docs.shelby.xyz)
 
-## Learn More
+## Testing
 
-To learn more about Next.js, take a look at the following resources:
+Tests use [Vitest](https://vitest.dev/) with [Testing Library](https://testing-library.com/).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun run test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### What's covered
 
-## Deploy on Vercel
+| File | Tests | Coverage |
+|------|-------|----------|
+| `__tests__/utils.test.ts` | 17 | `classifyError`, `formatBytes`, `isVideo`, `shorten` |
+| `__tests__/WalletConnect.test.tsx` | 8 | Connect/disconnect flow, wallet dropdown, outside-click close |
+| `__tests__/VideoUpload.test.tsx` | 13 | Idle state, file selection, size warning, full upload flow, wallet rejection, funding errors, retry-from-register, retry-from-upload |
+| `__tests__/VideoList.test.tsx` | 14 | Loading/error/empty states, blob filtering, play/select, delete confirm, deselect-on-delete |
+| `__tests__/VideoPlayer.test.tsx` | 11 | Video src, copy URL, back button, 4 error code paths (generic, expired blob, network, decode), try-again |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Test infrastructure notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Environment: `jsdom` with `globals: true` so Testing Library's `afterEach` cleanup registers automatically.
+- `clearMocks: true` resets mock call counts between tests.
+- `MediaError` is polyfilled in `vitest.setup.ts` (jsdom doesn't implement it).
+- React 19 registers `onError` on `<video>` outside the normal synthetic event path — video error tests invoke the handler via the React fiber directly (`triggerVideoError` helper in `VideoPlayer.test.tsx`).
