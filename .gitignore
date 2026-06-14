@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude — skip personal memory and local settings, but commit shared skills
+.claude/memory/
+.claude/settings.local.json
+.claude/plans/
